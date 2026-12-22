@@ -4,7 +4,6 @@ import sys
 import threading
 import time
 from pprint import pprint
-from syslog import syslog
 from urllib.parse import urlparse
 
 import cups
@@ -28,20 +27,20 @@ def enforce_print_init(job_data, job: Job):
 
     while attempt < MAX_RETRIES and not success:
         try:
-            syslog(f"job {job.id}: attempt {attempt + 1}...")
+            print(f"job {job.id}: attempt {attempt + 1}...", file=sys.stderr)
 
             enforce_print(conn, mysql_pass, wayout_pass, job_data, job)
 
-            syslog(f"job {job.id}: enforcer succeeded")
+            print(f"job {job.id}: enforcer succeeded", file=sys.stderr)
             success = True
 
         except cups.IPPError as e:
             attempt += 1
-            syslog(f"job {job.id}: error = {e}. retrying in {DELAY} seconds...")
+            print(f"job {job.id}: error = {e}. retrying in {DELAY} seconds...", file=sys.stderr)
             time.sleep(DELAY)
 
     if not success:
-        syslog(f"job {job.id}: max retries reached")
+        print(f"job {job.id}: max retries reached", file=sys.stderr)
         cancel_job(conn, wayout_pass, job, None, ENFORCER_ERROR)
 
 
@@ -79,7 +78,7 @@ def enforce_print(conn, mysql_pass, wayout_pass, job_data, job: Job):
         
         # if no printer can be found for this print
         if not dest_printer_name:
-            syslog(f"job {job.id}: no printer was available to handle the job")
+            print(f"job {job.id}: no printer was available to handle the job", file=sys.stderr)
             cancel_job(conn, wayout_pass, job, None, ENFORCER_ERROR)
 
         job = job._replace(
@@ -91,7 +90,7 @@ def enforce_print(conn, mysql_pass, wayout_pass, job_data, job: Job):
         # move and release job
         conn.moveJob(prev_printer_uri, job.id, dest_printer_uri)
         conn.setJobHoldUntil(job.id, "no-hold")
-        syslog(f"job {job.id}: released to {dest_printer_name}")
+        print(f"job {job.id}: released to {dest_printer_name}", file=sys.stderr)
         save_pending_job_data(job_data, job)
 
 

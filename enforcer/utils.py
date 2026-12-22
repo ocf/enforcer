@@ -4,7 +4,6 @@ import os
 import sys
 import random
 from datetime import datetime
-from syslog import syslog
 from typing import NamedTuple
 
 import cups
@@ -48,7 +47,7 @@ def page_count(job: Job):
 
     total_sides = pages * copies
     if total_sides <= 0:
-        syslog(f"failed to get document sides (pages={pages}, copies={copies})")
+        print(f"failed to get document sides (pages={pages}, copies={copies})", file=sys.stderr)
         sys.exit()
     return total_sides
 
@@ -89,7 +88,7 @@ def send_notification(
 ):
     try:
         if job.hostname == "":
-            syslog(f"ERROR: no hostname found for job id: {job.id}")
+            print(f"ERROR: no hostname found for job id: {job.id}", file=sys.stderr)
             return
         url = "http://" + job.hostname + ":" + str(WAYOUT_PORT) + "/notify"
         data = {
@@ -100,7 +99,7 @@ def send_notification(
         headers = {"Authorization": wayout_pass, "Content-Type": "application/json"}
         _ = requests.post(url=url, json=data, headers=headers, timeout=5)
     except Exception as e:
-        syslog("Exception: " + str(e))
+        print("Exception: " + str(e), file=sys.stderr)
 
 
 def notify_user(

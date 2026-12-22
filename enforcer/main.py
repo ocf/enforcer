@@ -1,7 +1,7 @@
 import threading
 import time
+import sys
 from pathlib import PurePosixPath
-from syslog import syslog
 from urllib.parse import urlparse
 
 import cups
@@ -55,8 +55,9 @@ def process_new_jobs(conn, job_data, job_id_list):
                 printer_uri = job_attributes.get("job-printer-uri")
             printer = PurePosixPath(urlparse(printer_uri).path).name
 
-            syslog(
-                f"Job #{job_id} | Printer: {printer} (uri: {printer_uri}) | User: {user} | Title: {job_name} | Host: {host} | Color: {color}"
+            print(
+                f"Job #{job_id} | Printer: {printer} (uri: {printer_uri}) | User: {user} | Title: {job_name} | Host: {host} | Color: {color}",
+                file=sys.stderr,
             )
 
             job = Job(
@@ -82,7 +83,7 @@ def process_new_jobs(conn, job_data, job_id_list):
             )
             t.start()
         except cups.IPPError:
-            syslog(f"Job #{job_id} | failed to get data")
+            print(f"Job #{job_id} | failed to get data", file=sys.stderr)
 
 
 def process_completed_jobs(conn, job_data, job_id_list):
@@ -117,12 +118,12 @@ def process_completed_jobs(conn, job_data, job_id_list):
                 )
                 t.start()
             else:
-                syslog(f"Job #{job_id} | failed to print")
+                print(f"Job #{job_id} | failed to print", file=sys.stderr)
                 # job failed
                 pass
 
         except cups.IPPError:
-            syslog(f"Job #{job_id} | failed to get data")
+            print(f"Job #{job_id} | failed to get data", file=sys.stderr)
 
 
 def get_initial_jobs(conn):
@@ -168,7 +169,7 @@ def monitor_cups_jobs(conn, job_data):
                         completed_job_ids.append(job_id)
                     # FIXME: handle job-canceled
                 else:
-                    syslog("failed to get job id")
+                    print("failed to get job id", file=sys.stderr)
 
             process_new_jobs(conn, job_data, new_job_ids)
             process_completed_jobs(conn, job_data, completed_job_ids)
