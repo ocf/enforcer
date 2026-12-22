@@ -51,6 +51,10 @@
               busybox
             ];
 
+            extraCommands = ''
+              mkdir -m 1777 tmp
+            '';
+
             config = {
               WorkingDir = "/";
               Cmd = [
