@@ -22,10 +22,8 @@ def enforce_print_init(job_data, job: Job):
     success = False
     
     conn = cups.Connection()
-    with open(MYSQL_PASSWORD_FILE) as f:
-        mysql_pass = f.read().strip()
-    with open(WAYOUT_PASSWORD_FILE) as f:
-        wayout_pass = f.read().strip()
+    mysql_pass = MYSQL_PASSWORD
+    wayout_pass = WAYOUT_PASSWORD
 
 
     while attempt < MAX_RETRIES and not success:
@@ -98,10 +96,8 @@ def enforce_print(conn, mysql_pass, wayout_pass, job_data, job: Job):
 
 
 def post_print(job_data, job: Job):
-    with open(MYSQL_PASSWORD_FILE) as f:
-        mysql_pass = f.read().strip()
-    with open(WAYOUT_PASSWORD_FILE) as f:
-        wayout_pass = f.read().strip()
+    mysql_pass = MYSQL_PASSWORD
+    wayout_pass = WAYOUT_PASSWORD
 
     job = get_pending_job_data(job_data, job)
 
