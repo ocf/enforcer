@@ -13,8 +13,8 @@ from messages import *
 from ocflib.misc.mail import send_mail_user
 from pypdf import PdfReader
 
-MYSQL_PASSWORD = os.getenv("MYSQL_PASSWORD_FILE")
-WAYOUT_PASSWORD = os.getenv("WAYOUT_PASSWORD_FILE")
+MYSQL_PASSWORD = os.getenv("MYSQL_PASSWORD")
+WAYOUT_PASSWORD = os.getenv("WAYOUT_PASSWORD")
 
 WAYOUT_APP_NAME = "Printer"
 WAYOUT_PORT = 6767
